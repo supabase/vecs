@@ -92,7 +92,7 @@ def maybe_start_pg() -> Generator[None, None, None]:
 
 @pytest.fixture(scope="function")
 def clean_db(maybe_start_pg: None) -> Generator[str, None, None]:
-    eng = create_engine(PYTEST_DB)
+    eng = create_engine(PYTEST_DB.replace("postgresql://", "postgresql+psycopg2://"))
     with eng.begin() as connection:
         connection.execute(text("drop schema if exists vecs cascade;"))
     yield PYTEST_DB
