@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, List, Optional
 
 from deprecated import deprecated
 from sqlalchemy import MetaData, create_engine, text
+from sqlalchemy.engine import make_url
 from sqlalchemy.orm import sessionmaker
 
 from vecs.adapter import Adapter
@@ -57,7 +58,12 @@ class Client:
         Returns:
             None
         """
-        self.engine = create_engine(connection_string)
+        url = make_url(connection_string)
+        if url.drivername == "postgresql":
+            # vecs installs psycopg2. Name it, because SQLAlchemy 2.1 picks psycopg (v3),
+            # which is not installed, for a URL that names no driver.
+            url = url.set(drivername="postgresql+psycopg2")
+        self.engine = create_engine(url)
         self.meta = MetaData(schema="vecs")
         self.Session = sessionmaker(self.engine)
 

@@ -9,6 +9,22 @@ def test_extracts_vector_version(client: vecs.Client) -> None:
     assert client.vector_version.count(".") >= 2
 
 
+def test_url_without_a_driver_uses_psycopg2(clean_db: str) -> None:
+    # the driver vecs installs, whichever one SQLAlchemy defaults to
+    assert "+" not in clean_db.split("://")[0]
+    client = vecs.create_client(clean_db)
+    assert client.engine.driver == "psycopg2"
+    client.disconnect()
+
+
+def test_url_with_a_driver_is_left_alone(clean_db: str) -> None:
+    client = vecs.create_client(
+        clean_db.replace("postgresql://", "postgresql+psycopg2://")
+    )
+    assert client.engine.driver == "psycopg2"
+    client.disconnect()
+
+
 def test_create_collection(client: vecs.Client) -> None:
     with pytest.warns(DeprecationWarning):
         client.create_collection(name="docs", dimension=384)
